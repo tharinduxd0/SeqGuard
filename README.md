@@ -197,7 +197,7 @@ GitHub Actions also checks Python compilation and dependencies, then runs the te
 
 ## Versioning and releases
 
-SeqGuard uses semantic versioning. The current development version is **0.2.0**, defined in [`version.py`](./version.py) and shared by the HTTP API and MCP server. No Git tags or GitHub Releases have been published yet; check the [Releases page](https://github.com/tharinduxd0/SeqGuard/releases) for published versions.
+SeqGuard uses semantic versioning. The current version is **0.2.0**, defined in [`version.py`](./version.py) and shared by the HTTP API and MCP server. The first release is an experimental pre-release; see its [release notes](https://github.com/tharinduxd0/SeqGuard/releases/tag/v0.2.0).
 
 Before `1.0.0`, minor releases may include breaking changes; patch releases are for compatible fixes. Each user-visible change is recorded under `[Unreleased]` in the [changelog](./CHANGELOG.md). The version advances when preparing a release, not for every commit. See [Contributing](./CONTRIBUTING.md#commits-and-releases) for the release steps.
 
