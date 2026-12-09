@@ -28,6 +28,7 @@ from mcp.types import (
 
 from seqguard import BLOCK, WARN, DEFAULT_POLICY, assess_sequence
 from storage import Store
+from version import __version__
 
 
 logger = logging.getLogger(__name__)
@@ -637,7 +638,7 @@ def build_mcp_server(gateway: Gateway) -> Server:
 
     return Server(
         "SeqGuard Gateway",
-        version="0.2.0",
+        version=__version__,
         instructions=(
             "This gateway enforces per-agent permissions, sequence-risk rules, approval "
             "requirements, and usage quotas before forwarding a tool call."

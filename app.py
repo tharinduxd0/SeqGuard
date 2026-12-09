@@ -22,6 +22,7 @@ from mcp_gateway import Gateway, build_mcp_server
 from scenarios import SCENARIOS, get_scenario
 from seqguard import BLOCK, WARN, assess_sequence
 from storage import Store
+from version import __version__
 
 
 ROOT = Path(__file__).resolve().parent
@@ -176,7 +177,7 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     application = FastAPI(
         title="SeqGuard",
-        version="0.2.0",
+        version=__version__,
         description="Sequence-aware MCP runtime enforcement gateway.",
         lifespan=lifespan,
         docs_url="/api/docs",

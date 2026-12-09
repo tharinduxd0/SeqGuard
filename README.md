@@ -23,6 +23,7 @@ It is for developers who need a self-hosted control point between MCP-compatible
 - [API](#api)
 - [Project structure](#project-structure)
 - [Testing](#testing)
+- [Versioning and releases](#versioning-and-releases)
 - [Deployment](#deployment)
 - [Security](#security)
 - [Contributing and support](#contributing-and-support)
@@ -174,7 +175,9 @@ The interactive OpenAPI documentation is available at <http://127.0.0.1:8000/api
 ├── mcp_gateway.py            # MCP auth, policy enforcement, approvals, forwarding
 ├── seqguard.py               # Risk categories and sequence rules
 ├── storage.py                # SQLite persistence
+├── version.py                # Canonical application version
 ├── scenarios.py              # Synthetic evaluation scenarios
+├── CHANGELOG.md              # Unreleased and published changes
 ├── examples/
 │   └── demo_mcp_server.py    # Side-effect-free sample MCP tools
 ├── templates/                # Dashboard HTML
@@ -191,6 +194,12 @@ python -m unittest discover -s tests -v
 ```
 
 GitHub Actions also checks Python compilation and dependencies, then runs the tests on Windows and Linux with Python 3.11 and 3.12.
+
+## Versioning and releases
+
+SeqGuard uses semantic versioning. The current development version is **0.2.0**, defined in [`version.py`](./version.py) and shared by the HTTP API and MCP server. No Git tags or GitHub Releases have been published yet; check the [Releases page](https://github.com/tharinduxd0/SeqGuard/releases) for published versions.
+
+Before `1.0.0`, minor releases may include breaking changes; patch releases are for compatible fixes. Each user-visible change is recorded under `[Unreleased]` in the [changelog](./CHANGELOG.md). The version advances when preparing a release, not for every commit. See [Contributing](./CONTRIBUTING.md#commits-and-releases) for the release steps.
 
 ## Deployment
 
