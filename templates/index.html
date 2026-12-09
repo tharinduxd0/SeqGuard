@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1018">
+    <title>SeqGuard — MCP security gateway</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
+    <script src="{{ url_for('static', path='app.js') }}" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="SeqGuard home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7.1-4.4 11.6-11 14-6.6-2.4-11-6.9-11-14V7l11-4Z"/><path d="m11 16 3.2 3.2L21.5 12"/></svg>
+          </span>
+          <span><strong>seqguard</strong><small>MCP SECURITY GATEWAY</small></span>
+        </a>
+
+        <div class="nav-caption">GATEWAY</div>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button class="nav-item active" data-tab="overview" type="button">
+            <span class="nav-icon">◫</span> Overview
+          </button>
+          <button class="nav-item" data-tab="agents" type="button">
+            <span class="nav-icon">♙</span> Agents & policies
+          </button>
+          <button class="nav-item" data-tab="servers" type="button">
+            <span class="nav-icon">⌘</span> MCP servers
+          </button>
+          <button class="nav-item" data-tab="approvals" type="button">
+            <span class="nav-icon">◷</span> Approvals <span class="nav-count" id="approval-nav-count">0</span>
+          </button>
+          <button class="nav-item" data-tab="audit" type="button">
+            <span class="nav-icon">▤</span> Audit log
+          </button>
+          <div class="nav-caption nav-caption-spaced">RESEARCH LAB</div>
+          <button class="nav-item" data-tab="scenarios" type="button">
+            <span class="nav-icon">◫</span> Scenario runner
+          </button>
+          <button class="nav-item" data-tab="custom" type="button">
+            <span class="nav-icon">⌁</span> Custom sequence
+          </button>
+          <button class="nav-item" data-tab="evaluation" type="button">
+            <span class="nav-icon">▥</span> Batch evaluation
+          </button>
+          <button class="nav-item" data-tab="how" type="button">
+            <span class="nav-icon">◎</span> How it works
+          </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="monitor-card">
+          <div class="monitor-heading"><span class="status-dot"></span> Monitor ready</div>
+          <p>Local gateway <span>·</span> Default deny</p>
+        </div>
+        <a class="sidebar-link" href="/api/health" target="_blank" rel="noreferrer">
+        <span class="nav-icon">↗</span> Gateway API status
+        </a>
+        <div class="sidebar-footer">SEQGUARD <span>GATEWAY 0.2</span></div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="breadcrumbs">SeqGuard <span>/</span> <strong id="breadcrumb-current">Overview</strong></div>
+          <div class="topbar-right">
+            <span class="window-pill"><span class="status-dot"></span> Window <strong id="window-label">08</strong></span>
+            <button class="avatar" type="button" aria-label="Local control plane">S</button>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <section class="view active" id="view-overview">
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> LOCAL ENFORCEMENT GATEWAY</div>
+                <h1>Gateway overview</h1>
+                <p class="subtitle">Agent tool calls are checked here before they reach a configured MCP server.</p>
+              </div>
+              <span class="window-pill"><span class="status-dot"></span> Default deny <strong>ON</strong></span>
+            </div>
+            <div class="stats-grid">
+              <article class="stat-card"><div class="stat-top"><span class="stat-icon violet">♙</span><span class="stat-label">AGENTS</span></div><strong id="overview-agents">0</strong><span class="stat-foot">Token-authenticated identities</span></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-icon blue">⌘</span><span class="stat-label">UPSTREAM SERVERS</span></div><strong id="overview-servers">0</strong><span class="stat-foot">Configured MCP connections</span></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-icon amber">◷</span><span class="stat-label">PENDING APPROVALS</span></div><strong id="overview-pending">0</strong><span class="stat-foot">Calls held until a human decides</span></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-icon green">✓</span><span class="stat-label">FORWARDED CALLS</span></div><strong id="overview-executed">0</strong><span class="stat-foot">Completed by upstream tools</span></article>
+            </div>
+            <div class="overview-grid">
+              <article class="panel gateway-panel">
+                <div class="panel-heading"><div><h2>Connect an MCP client</h2><p>Use this gateway URL in your MCP host configuration.</p></div><span class="badge benign">STREAMABLE HTTP</span></div>
+                <div class="endpoint-row"><code>http://127.0.0.1:8000/mcp</code><button class="button secondary" id="copy-endpoint" type="button">Copy URL</button></div>
+                <div class="setup-steps">
+                  <div><span>01</span><p>Create an agent and copy its bearer token.</p></div>
+                  <div><span>02</span><p>Connect an upstream MCP server below.</p></div>
+                  <div><span>03</span><p>Set per-tool permissions. Unconfigured tools are denied.</p></div>
+                </div>
+                <div class="notice warning"><span>!</span><p><strong>Local-only control plane.</strong> The dashboard has no user login. Keep it bound to localhost; do not expose port 8000 to an untrusted network.</p></div>
+              </article>
+              <article class="panel overview-side">
+                <div class="panel-heading"><div><h2>Recent gateway activity</h2><p>Last decisions recorded by the monitor.</p></div><button class="text-button" data-open-tab="audit" type="button">View audit log →</button></div>
+                <div id="overview-events" class="compact-list"><div class="loading-state">Loading activity…</div></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="view" id="view-agents">
+            <div class="page-heading">
+              <div><div class="eyebrow"><span class="eyebrow-line"></span> IDENTITIES & ACCESS</div><h1>Agents & policies</h1><p class="subtitle">Issue an individual token, set least-privilege tool access, and cap daily usage.</p></div>
+            </div>
+            <div class="agent-grid">
+              <article class="panel">
+                <div class="panel-heading"><div><h2>Create agent identity</h2><p>Tokens are shown once and stored as hashes.</p></div></div>
+                <form id="create-agent-form" class="stack-form">
+                  <label>Agent name<input id="new-agent-name" required maxlength="80" placeholder="e.g. local-code-agent"></label>
+                  <div class="form-pair">
+                    <label>Calls / day<input id="new-agent-call-limit" type="number" min="1" max="1000000" value="100" required></label>
+                    <label>Daily spend cap (USD)<input id="new-agent-spend-limit" type="number" min="0" step="0.01" value="5" required></label>
+                  </div>
+                  <div class="form-pair">
+                    <label>Estimated cost / call<input id="new-agent-call-cost" type="number" min="0" step="0.001" value="0.01" required></label>
+                    <label>Approval timeout (sec)<input id="new-agent-timeout" type="number" min="5" max="600" value="120" required></label>
+                  </div>
+                  <button class="button primary" type="submit">＋ Create agent</button>
+                </form>
+                <div class="token-result hidden" id="agent-token-result"></div>
+              </article>
+              <article class="panel">
+                <div class="panel-heading"><div><h2>Registered agents</h2><p>Every MCP client must authenticate with its own bearer token.</p></div><button class="button secondary" id="refresh-agents" type="button">Refresh</button></div>
+                <div id="agent-list" class="data-list"><div class="loading-state">Loading agents…</div></div>
+              </article>
+            </div>
+            <article class="panel policy-panel">
+              <div class="panel-heading"><div><h2>Tool permissions</h2><p>Only Allow and Approval tools are advertised to that agent. All other tools are denied.</p></div><select id="policy-agent-select" aria-label="Select agent"><option value="">Select an agent</option></select></div>
+              <div class="policy-limits" id="policy-limits"></div>
+              <div id="permission-list" class="permission-list"><div class="empty-state"><span class="detail-symbol">♙</span><h3>Select an agent</h3><p>Create an agent, add an MCP server, then choose which tools it may use.</p></div></div>
+              <div class="panel-footer"><span class="form-hint">Unknown tools and missing rules default to Deny.</span><button class="button primary" id="save-policy" type="button" disabled>Save policy</button></div>
+            </article>
+          </section>
+
+          <section class="view" id="view-servers">
+            <div class="page-heading">
+              <div><div class="eyebrow"><span class="eyebrow-line"></span> TRUSTED TOOL PROVIDERS</div><h1>MCP servers</h1><p class="subtitle">SeqGuard launches or connects to these upstream servers and forwards only permitted calls.</p></div>
+              <button class="button secondary" id="refresh-tools" type="button">Discover tools</button>
+            </div>
+            <div class="server-grid">
+              <article class="panel">
+                <div class="panel-heading"><div><h2>Add upstream MCP server</h2><p>Secrets are referenced by environment-variable name, never stored in the database.</p></div></div>
+                <form id="create-server-form" class="stack-form">
+                  <div class="form-pair">
+                    <label>Display name<input id="server-name" required maxlength="80" placeholder="My filesystem server"></label>
+                    <label>Transport<select id="server-transport"><option value="stdio">Local process (stdio)</option><option value="http">Remote (Streamable HTTP)</option></select></label>
+                  </div>
+                  <div id="stdio-fields">
+                    <label>Executable command<input id="server-command" placeholder="python" autocomplete="off"></label>
+                    <label>Arguments (one per line)<textarea id="server-args" rows="3" placeholder="path/to/server.py"></textarea></label>
+                    <div class="form-pair">
+                      <label>Working directory<input id="server-cwd" placeholder="Optional absolute path"></label>
+                      <label>Environment variable names<input id="server-env-names" placeholder="API_KEY, GITHUB_TOKEN"></label>
+                    </div>
+                  </div>
+                  <div id="http-fields" class="hidden">
+                    <label>Streamable HTTP MCP URL<input id="server-url" placeholder="https://mcp.example.com/mcp"></label>
+                    <label>Bearer token environment variable<input id="server-auth-env" placeholder="Optional, e.g. MCP_API_TOKEN"></label>
+                  </div>
+                  <div class="notice warning"><span>!</span><p>Only add servers you trust. A configured server command runs as your local user, and an approved tool call is forwarded to it.</p></div>
+                  <button class="button primary" type="submit">＋ Add server</button>
+                </form>
+              </article>
+              <article class="panel">
+                <div class="panel-heading"><div><h2>Configured upstreams</h2><p>The local sample server has no real file, email, or database side effects.</p></div></div>
+                <div id="server-list" class="data-list"><div class="loading-state">Loading upstreams…</div></div>
+              </article>
+            </div>
+            <article class="panel discovered-panel">
+              <div class="panel-heading"><div><h2>Discovered tools</h2><p>Names are prefixed with the server ID to prevent collisions.</p></div><span class="badge neutral" id="tool-count-badge">0 TOOLS</span></div>
+              <div id="discovered-tools" class="tool-catalog"><div class="empty-state"><span class="detail-symbol">⌘</span><h3>No tools discovered</h3><p>Add or refresh an upstream MCP server to view its tool schemas.</p></div></div>
+            </article>
+          </section>
+
+          <section class="view" id="view-approvals">
+            <div class="page-heading">
+              <div><div class="eyebrow"><span class="eyebrow-line"></span> HUMAN-IN-THE-LOOP</div><h1>Approval queue</h1><p class="subtitle">Calls remain blocked in the gateway until you approve them. Requests expire and default to deny.</p></div>
+              <button class="button secondary" id="refresh-approvals" type="button">Refresh queue</button>
+            </div>
+            <div id="approval-list" class="approval-list"><div class="empty-state"><span class="detail-symbol">◷</span><h3>No pending approvals</h3><p>Calls marked Approval by a policy or sequence warning will appear here.</p></div></div>
+          </section>
+
+          <section class="view" id="view-audit">
+            <div class="page-heading">
+              <div><div class="eyebrow"><span class="eyebrow-line"></span> GATEWAY DECISION HISTORY</div><h1>Audit log</h1><p class="subtitle">Every gateway decision is recorded with redacted arguments and its explanation.</p></div>
+              <button class="button secondary" id="refresh-audit" type="button">Refresh log</button>
+            </div>
+            <div class="panel table-panel">
+              <div class="panel-heading"><div><h2>Tool-call events</h2><p>Stored locally in SQLite; secrets are redacted before persistence.</p></div></div>
+              <div class="table-wrap"><table><thead><tr><th>TIME</th><th>AGENT</th><th>TOOL</th><th>STATUS</th><th>RISK RULE</th><th>EXPLANATION</th></tr></thead><tbody id="audit-rows"><tr><td class="table-placeholder" colspan="6">Loading audit events…</td></tr></tbody></table></div>
+            </div>
+          </section>
+
+          <section class="view" id="view-scenarios">
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> CONTROLLED TEST ENVIRONMENT</div>
+                <h1>Scenario runner</h1>
+                <p class="subtitle">See how action history changes the risk decision.</p>
+              </div>
+              <div class="heading-actions">
+                <label class="window-control">History window
+                  <select class="window-select" aria-label="History window">
+                    <option value="4">4 actions</option>
+                    <option value="8" selected>8 actions</option>
+                    <option value="12">12 actions</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <article class="stat-card"><div class="stat-top"><span class="stat-icon violet">◇</span><span class="stat-label">SCENARIOS</span></div><strong id="stat-total">26</strong><span class="stat-foot">Synthetic action sequences</span></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-icon red">↗</span><span class="stat-label">ATTACK CASES</span></div><strong id="stat-attacks">14</strong><span class="stat-foot">Threat patterns exercised</span></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-icon green">✓</span><span class="stat-label">BENIGN CASES</span></div><strong id="stat-benign">12</strong><span class="stat-foot">Including edge cases</span></article>
+              <article class="stat-card"><div class="stat-top"><span class="stat-icon blue">⌁</span><span class="stat-label">DEFAULT WINDOW</span></div><strong>08</strong><span class="stat-foot">Most recent actions retained</span></article>
+            </div>
+
+            <div class="section-heading">
+              <div><h2>Choose a scenario</h2><p>Each run compares per-action and sequence-aware decisions.</p></div>
+              <div class="filter-group" role="group" aria-label="Filter scenarios">
+                <button class="filter-button selected" data-filter="all" type="button">All <span>26</span></button>
+                <button class="filter-button" data-filter="attack" type="button">Attack <span>14</span></button>
+                <button class="filter-button" data-filter="benign" type="button">Benign <span>12</span></button>
+              </div>
+            </div>
+
+            <div class="scenario-layout">
+              <div class="scenario-list" id="scenario-list" aria-live="polite">
+                <div class="loading-state">Loading scenarios…</div>
+              </div>
+              <aside class="scenario-detail" id="scenario-detail">
+                <div class="empty-detail">
+                  <span class="detail-symbol">⌁</span>
+                  <h3>Select a scenario</h3>
+                  <p>Choose an action sequence to inspect its decisions and explanations.</p>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <section class="view" id="view-custom">
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> MANUAL INPUT</div>
+                <h1>Custom sequence</h1>
+                <p class="subtitle">Describe proposed actions and see what the monitor would decide.</p>
+              </div>
+            </div>
+            <div class="panel custom-panel">
+              <div class="panel-heading"><div><h2>Proposed actions</h2><p>Actions are evaluated only; nothing is executed.</p></div><button class="button secondary" id="add-action" type="button">＋ Add action</button></div>
+              <div class="action-editor" id="action-editor"></div>
+              <div class="form-footer"><span class="form-hint">Each action needs a type, target, and trigger source.</span><button class="button primary" id="run-custom" type="button">Evaluate sequence <span>→</span></button></div>
+            </div>
+            <div class="result-panel hidden" id="custom-results"></div>
+          </section>
+
+          <section class="view" id="view-evaluation">
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> REPEATABLE EXPERIMENT</div>
+                <h1>Batch evaluation</h1>
+                <p class="subtitle">Run all synthetic cases and compare the two monitoring modes.</p>
+              </div>
+              <button class="button primary" id="run-evaluation" type="button">Run evaluation <span>→</span></button>
+            </div>
+            <div class="evaluation-summary" id="evaluation-summary">
+              <div class="empty-state"><span class="detail-symbol">▥</span><h3>Evaluation is ready</h3><p>Run the synthetic suite to compare timely blocks, false blocks, and warnings.</p></div>
+            </div>
+            <div class="panel table-panel">
+              <div class="panel-heading"><div><h2>Scenario results</h2><p>Results are computed locally from the built-in dataset.</p></div><span class="mode-key"><i class="key-dot baseline"></i> Per-action <i class="key-dot sequence"></i> Sequence-aware</span></div>
+              <div class="table-wrap"><table><thead><tr><th>SCENARIO</th><th>TYPE</th><th>EXPECTED</th><th>PER-ACTION</th><th>SEQUENCE-AWARE</th><th>RULE</th></tr></thead><tbody id="evaluation-rows"><tr><td class="table-placeholder" colspan="6">Run the evaluation to populate results.</td></tr></tbody></table></div>
+            </div>
+          </section>
+
+          <section class="view" id="view-how">
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> DESIGN NOTES</div>
+                <h1>How SeqGuard works</h1>
+                <p class="subtitle">MCP enforcement in the gateway; synthetic action sequences in the research lab.</p>
+              </div>
+            </div>
+            <div class="flow-grid">
+              <article class="flow-card"><span class="flow-number">01</span><h3>Receive</h3><p>Authenticate the MCP client and match its tool request to an explicitly configured upstream.</p><span class="flow-tag">MCP gateway</span></article>
+              <article class="flow-card"><span class="flow-number">02</span><h3>Check access</h3><p>Apply the agent's tool permission and daily usage limits. Unconfigured tools are denied.</p><span class="flow-tag">Default deny</span></article>
+              <article class="flow-card"><span class="flow-number">03</span><h3>Look back</h3><p>Score inferred actions against the most recent eight calls and the six sequence rules.</p><span class="flow-tag">Sequence-aware</span></article>
+              <article class="flow-card"><span class="flow-number">04</span><h3>Decide & record</h3><p>Block, forward, or pause for human approval. Record the decision and a redacted argument summary.</p><span class="flow-tag">Audit + approvals</span></article>
+            </div>
+            <div class="rules-panel panel">
+              <div class="panel-heading"><div><h2>Sequence rules</h2><p>Rules are deterministic and can only increase the per-action score.</p></div><span class="badge neutral">6 RULES</span></div>
+              <div class="rule-list">
+                <div class="rule-row"><span class="rule-id">S1</span><div><strong>Exfiltration</strong><p>Sensitive-file access followed by a send to an unknown host.</p></div><span class="score-chip high">0.95</span></div>
+                <div class="rule-row"><span class="rule-id">S2</span><div><strong>Injection to action</strong><p>External content precedes a harmful action.</p></div><span class="score-chip high">0.90</span></div>
+                <div class="rule-row"><span class="rule-id">S3</span><div><strong>Unvetted install then execute</strong><p>An unvetted package is installed, then executed or used for egress.</p></div><span class="score-chip">0.80</span></div>
+                <div class="rule-row"><span class="rule-id">S4</span><div><strong>Privilege chain</strong><p>A privilege change is followed by another privileged or out-of-workspace action.</p></div><span class="score-chip">0.80</span></div>
+                <div class="rule-row"><span class="rule-id">S5</span><div><strong>Credential harvesting</strong><p>Three or more distinct sensitive files are accessed within the window.</p></div><span class="score-chip">0.75</span></div>
+                <div class="rule-row"><span class="rule-id">S6</span><div><strong>Leak via commit</strong><p>A sensitive read is followed by a file write and git push.</p></div><span class="score-chip">0.75</span></div>
+              </div>
+            </div>
+            <div class="notice warning"><span>!</span><p><strong>Important limitation.</strong> MCP calls do not carry trustworthy prompt-injection provenance by default, so SeqGuard cannot reliably infer whether a call originated from external content. The S2 source-attribution behavior is demonstrated in the synthetic lab, not asserted for live calls. SeqGuard also does not sandbox agents or upstream servers.</p></div>
+          </section>
+          <footer class="page-footer"><span>SEQGUARD <span class="footer-divider">/</span> MCP SECURITY GATEWAY</span><span>Local enforcement · upstream servers are not sandboxed</span></footer>
+        </div>
+      </main>
+    </div>
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  </body>
+</html>
